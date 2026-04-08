@@ -86,6 +86,18 @@ def parse_log(log_path: Path) -> dict:
         metrics["kv_nonswa_cells"] = int(m.group(2))
         metrics["kv_nonswa_layers"] = int(m.group(3))
 
+    # Fallback for models without SWA (n_swa=0) — direct KV cache size line
+    # Log format: llama_kv_cache: size = 4352.00 MiB (131072 cells,  16 layers,  1/1 seqs), K (q8_0): ..., V (q8_0): ...
+    if "kv_nonswa_total_mib" not in metrics:
+        m = re.search(
+            r"llama_kv_cache: size =\s+([\d.]+)\s+MiB\s+\(\s*(\d+)\s+cells,\s*(\d+)\s+layers",
+            text,
+        )
+        if m:
+            metrics["kv_nonswa_total_mib"] = float(m.group(1))
+            metrics["kv_nonswa_cells"] = int(m.group(2))
+            metrics["kv_nonswa_layers"] = int(m.group(3))
+
     # SWA KV cache
     m = re.search(
         r"creating\s+SWA KV cache.*?\n"
