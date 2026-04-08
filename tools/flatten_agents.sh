@@ -27,6 +27,7 @@ find "$SRC_DIR" -type f -exec cp {} "$TARGET_DIR/" \;
 #    e.g., ".agents/style/style_architecture.md" → "style_architecture.md"
 find "$TARGET_DIR" -type f -exec \
   sed -i -e 's/\.agents\/style\///g' \
+        -e 's/\.agents\/domain\///g' \
         -e 's/\.agents\/spec\///g' \
         -e 's/\.agents\/tools\///g' \
         -e 's/AGENTS.md/project instructions/g' \
